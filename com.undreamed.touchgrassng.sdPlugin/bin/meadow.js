@@ -1,6 +1,6 @@
 // Paints one continuous meadow across the whole deck, including the strips hidden between the keys. Keys only show their slice of it.
-// Every blade has a fixed spot and a threshold: it appears once its tile has grown enough, starting at the tile's origin. That is the center
-// for the first blade, or the side the grass is creeping in from.
+// Every blade has a fixed spot and appears once the grass has come that far, starting at the tile's origins. That is the center for the
+// first blade, and every side the grass is creeping in from.
 import { chance, clamp, noise, random, step } from "./noise.js";
 import { Pixels } from "./pixels.js";
 
@@ -72,11 +72,20 @@ export class Meadow {
     }
   }
 
-  origin(i, from) {
-    const [x, y] = this.center(i);
-    return from ? [x + (from[0] * this.pitch) / 2, y + (from[1] * this.pitch) / 2, this.pitch * 1.12] : [x, y, this.pitch * 0.71];
+  // Every origin gets as far as its share of the grass. The first one closes the gaps towards the end, so that a full tile has none.
+  origins(i, { grass, from }) {
+    const [x, y] = this.center(i), { pitch } = this, closing = step(0.5, 1, grass);
+    return from.map(([dx, dy, amount], n) => {
+      const share = clamp(amount / (grass || 1)) ** 0.3;
+      return { x: x + (dx * pitch) / 2, y: y + (dy * pitch) / 2, far: pitch * (dx || dy ? 1.12 : 0.71), level: grass * (n ? share : share + (1 - share) * closing) };
+    });
   }
-  threshold({ origin: [ox, oy, far] }, x, y, late) { return (Math.hypot(x - ox, y - oy) / far) ** 0.7 * 0.75 + late; }
+  // How long ago the grass arrived at this spot, below 0: not yet
+  reached({ origins }, x, y, late) {
+    let best = -1;
+    for (const one of origins) best = Math.max(best, one.level - (Math.hypot(x - one.x, y - one.y) / one.far) ** 0.7 * 0.75 - late);
+    return best;
+  }
   // Blends a cell value smoothly into its neighbors
   soft(cells, name, x, y) {
     const { cols, rows, key, pitch } = this, u = clamp((x - key / 2) / pitch, 0, cols - 1), v = clamp((y - key / 2) / pitch, 0, rows - 1), c = Math.floor(u), r = Math.floor(v), c2 = Math.min(cols - 1, c + 1), r2 = Math.min(rows - 1, r + 1);
@@ -86,30 +95,30 @@ export class Meadow {
 
   // The ground changes slowly, so it is cached.
   paintGround(cells) {
-    const id = cells.map(({ grass, dry, from }) => `${Math.round(grass * 60)}/${Math.round(dry * 8)}/${from ?? ""}`).join();
+    const id = cells.map(({ origins, dry }) => `${origins.map(({ x, y, level }) => [x, y, Math.round(level * 60)])}/${Math.round(dry * 8)}`).join("|");
     if (id === this.groundId) return;
     this.groundId = id;
     const { w, h, ground, grain, owner } = this;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const at = y * w + x, cell = cells[owner[at]], tone = grain[at], green = cell.grass > 0 && this.threshold(cell, x, y, tone * 0.03 + 0.03) < cell.grass;
+      const at = y * w + x, cell = cells[owner[at]], tone = grain[at], green = this.reached(cell, x, y, tone * 0.03 + 0.03) > 0;
       ground.set(green ? (cell.dry > 0.5 ? UNDER_DRY : UNDER)[tone > 2 ? 1 : 0] : SOIL[tone], at * 4);
       ground[at * 4 + 3] = 255;
     }
   }
 
-  // cells: one per key, { grass: 0..1, dry: 0..1, from: [dx, dy] or null }.  seen: numbers of the keys that show us, nothing else is painted.
+  // cells: one per key, { grass: 0..1, dry: 0..1, from: [[dx, dy, how much], ...] }.  seen: numbers of the keys that show us, nothing else is painted.
   // touches: [{ x, y, at, up }] in seconds like t, up is null while held.  bits: flying drops and pollen.  still: no wind
   render(cells, t, { seen, hour = 12, touches = [], bits = [], still = false }) {
     const { w, h, pixels, unit, cols } = this, { data } = pixels, time = still ? 0 : t, reach = 30 * unit;
-    cells.forEach((cell, i) => (cell.origin = this.origin(i, cell.from)));
+    cells.forEach((cell, i) => (cell.origins = this.origins(i, cell)));
     this.paintGround(cells);
     data.set(this.ground);
     const presses = touches.map((touch) => ({ ...touch, age: t - touch.at, down: pressure(touch, t) }));
     const near = cells.map((_, i) => seen.some((n) => Math.abs((n % cols) - (i % cols)) < 2 && Math.abs(Math.floor(n / cols) - Math.floor(i / cols)) < 2)); // blades lean over from next door
     for (const blade of this.blades) {
       const cell = cells[blade.cell];
-      if (!cell.grass || !near[blade.cell] || (blade.first && cell.from)) continue;
-      const { x, y } = blade, grown = clamp((cell.grass - this.threshold(cell, x, y, blade.late)) / 0.22);
+      if (!cell.grass || !near[blade.cell] || (blade.first && !cell.from.some(([dx, dy]) => !dx && !dy))) continue;
+      const { x, y } = blade, grown = clamp(this.reached(cell, x, y, blade.late) / 0.22);
       if (!grown) continue;
       const wave = Math.sin((x * 0.045 + y * 0.03) / unit - time * 1.6) * 0.6 + Math.sin((x * 0.021 - y * 0.02) / unit - time * 0.9 + 1.3) * 0.4, crest = Math.max(0, wave) ** 2;
       const full = this.soft(cells, "grass", x, y), dry = clamp(this.soft(cells, "dry", x, y) + (cell.dry > 0.05 ? (Math.max(0, blade.late) - 0.1) * 1.2 : 0));

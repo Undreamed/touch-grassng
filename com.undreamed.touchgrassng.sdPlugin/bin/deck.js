@@ -42,7 +42,7 @@ export class Deck {
     this.bits = this.bits.filter(({ born, life }) => t - born < life);
     const cells = Array.from({ length: cols * rows }, (_, i) => {
       const n = this.tiles.get(i), tile = shown.tiles[preview && n !== undefined ? preview.numberOf(lawn.tiles[n].id) : n];
-      return tile ? { grass: tile.grass, dry: shown.dryness(tile), from: tile.from } : { grass: 0, dry: 0, from: null };
+      return tile ? { grass: tile.grass, dry: shown.dryness(tile), from: tile.from } : { grass: 0, dry: 0, from: [] };
     });
     meadow.render(cells, t, { seen, hour: HOURS[light] ?? date.getHours() + date.getMinutes() / 60, touches: this.touches, bits: this.bits, still: motion === "off" });
     if (preview && seen.length) { const [x, y] = meadow.center(Math.min(...seen)); meadow.pixels.text(preview.label, x, y + 8, [255, 246, 220], [36, 26, 20]); }

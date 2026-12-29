@@ -19,7 +19,7 @@ test("grass tiles start with a blade, soil tiles bare, and only full grass sprea
   assert.ok(grass(lawn)[0] > 0.9 && grass(lawn)[1] === 0);
   lawn.advance(T + 7 * DAY);
   assert.deepEqual(grass(lawn), [1, 1, 1, 0]);
-  assert.deepEqual(lawn.tiles[1].from, [-1, 0]);
+  assert.deepEqual(lawn.tiles[1].from.map(([dx, dy]) => [dx, dy]), [[-1, 0]]);
 });
 test("more soil around full grass makes nothing faster, it only spreads unevenly", () => {
   for (const soil of [["1,0"], ["1,0", "0,1"], ["1,0", "0,1", "2,1", "1,2"]]) {
@@ -28,6 +28,13 @@ test("more soil around full grass makes nothing faster, it only spreads unevenly
     lawn.advance(T + 1.5 * DAY);
     assert.ok(Math.abs(grass(lawn).slice(1).reduce((a, b) => a + b, 0) - 0.75) < 0.05, grass(lawn).join());
   }
+});
+test("grass comes in from every side that has some, each with its own amount", () => {
+  const lawn = make({ "1,1": "soil", "0,1": "grass", "2,1": "grass", "1,0": "grass" }), [middle, ...others] = lawn.tiles;
+  for (const tile of others) tile.grass = 1;
+  lawn.advance(T + 0.55 * DAY);
+  assert.deepEqual(middle.from.map(([dx, dy]) => `${dx},${dy}`).sort(), ["-1,0", "0,-1", "1,0"]);
+  assert.ok(Math.abs(middle.from.reduce((sum, [, , amount]) => sum + amount, 0) - middle.grass) < 1e-9 && middle.grass > 0.7);
 });
 test("away or watching, it comes out the same", () => {
   const layout = { "1,1": "grass", "1,0": "soil", "0,1": "soil", "2,1": "soil", "3,1": "soil" }, away = make(layout), here = new Lawn(JSON.parse(JSON.stringify(away)), T), end = T + 6 * DAY;

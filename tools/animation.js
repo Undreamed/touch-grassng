@@ -12,7 +12,7 @@ const preview = new Preview(lawn, now), meadow = new Meadow({ cols: COLS, rows: 
 const ffmpeg = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${W}x${H}`, "-r", FPS, "-i", "-", "-c:v", "libwebp", "-lossless", "0", "-quality", "62", "-loop", "0", at("media/demo.webp")], { stdio: ["pipe", "inherit", "inherit"] });
 const corner = (x, y) => { const r = 9, dx = Math.max(r - x, x - (KEY - 1 - r), 0), dy = Math.max(r - y, y - (KEY - 1 - r), 0); return dx * dx + dy * dy > r * r; };
 for (let frame = 0; preview.play((frame / FPS) * FASTER) && frame < FPS * 60; frame++) {
-  meadow.render(Array.from({ length: COLS * ROWS }, (_, i) => { const tile = preview.lawn.tiles[spots.get(i)]; return { grass: tile?.grass ?? 0, dry: 0, from: tile?.from ?? null }; }), frame / FPS, { seen: [...spots.keys()] });
+  meadow.render(Array.from({ length: COLS * ROWS }, (_, i) => { const tile = preview.lawn.tiles[spots.get(i)]; return { grass: tile?.grass ?? 0, dry: 0, from: tile?.from ?? [] }; }), frame / FPS, { seen: [...spots.keys()] });
   meadow.pixels.text(preview.label, 18, 26, [255, 246, 220], [36, 26, 20]);
   const picture = Buffer.alloc(W * H * 3, 26);
   for (let i = 0; i < COLS * ROWS; i++) {

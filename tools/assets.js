@@ -5,7 +5,7 @@ import { FOLDER, at } from "./folder.js";
 const { Meadow } = await import(`../${FOLDER}/bin/meadow.js`), { png } = await import(`../${FOLDER}/bin/png.js`);
 function picture(name, grass, key, scale) {
   const meadow = new Meadow({ cols: 1, rows: 1, key });
-  meadow.render([{ grass, dry: 0, from: null }], 3, { seen: [0] });
+  meadow.render([{ grass, dry: 0, from: grass ? [[0, 0, grass]] : [] }], 3, { seen: [0] });
   writeFileSync(at(`${FOLDER}/imgs/${name}.png`), png(meadow.pixels.cut(0, 0, key, scale), key * scale));
 }
 for (const [suffix, k] of [["", 1], ["@2x", 2]]) {
