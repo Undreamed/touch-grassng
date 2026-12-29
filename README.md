@@ -2,11 +2,11 @@
 
 Grass for your Stream Deck. Put a few tiles between your own keys and it spreads by itself, at a pace you choose. You can touch it, too.
 
-![Two blades of grass growing over nine keys](media/demo.webp)
+![Grass spreading on a Stream Deck](media/demo.webp)
 
 **[Try it in your browser](https://undreamed.github.io/touch-grassng/demo/)**, no Stream Deck needed. · [Deutsche Version](README.de.md)
 
-> **Vibe coded.** The ideas and the testing are human, the code was written by Claude. It is a hobby project: it works on my desk, and I promise nothing beyond that.
+> **Vibe coded.** The ideas and the testing are human, the code was written by Claude. It is a free hobby project. Found a bug or have an idea? [Open an issue](../../issues).
 
 ## Install
 
@@ -14,7 +14,9 @@ Grass for your Stream Deck. Put a few tiles between your own keys and it spreads
 2. In the Stream Deck app, look for **Touch GrassNG** in the action list.
 3. Drag **Grass** onto a key and **Soil** onto the keys next to it.
 
-Needs Windows 10 or later and Stream Deck 7.1 or later. Developed and tested on version 8.0 with a 15-key deck. Other sizes should work, but I don't own them. If you try one, let me know.
+Made for every Stream Deck with keys, from Mini to XL: lay as many or as few tiles as you like. Needs Windows 10 or later and Stream Deck 7.1 or later.
+
+All sizes go through automatic tests, the 15-key model has also been tried by hand.
 
 ## How it grows
 

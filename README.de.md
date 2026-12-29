@@ -2,11 +2,11 @@
 
 Gras für dein Stream Deck. Leg ein paar Kacheln zwischen deine eigenen Tasten, und es breitet sich von selbst aus, so schnell du willst. Anfassen geht auch.
 
-![Zwei Grashalme wachsen über neun Tasten](media/demo.webp)
+![Gras breitet sich auf einem Stream Deck aus](media/demo.webp)
 
 **[Im Browser ausprobieren](https://undreamed.github.io/touch-grassng/demo/#de)**, auch ohne Stream Deck. · [English version](README.md)
 
-> **Vibe coded.** Ideen und Tests sind von einem Menschen, den Code hat Claude geschrieben. Es ist ein Hobbyprojekt: Auf meinem Schreibtisch läuft es, mehr verspreche ich nicht.
+> **Vibe coded.** Ideen und Tests sind von einem Menschen, den Code hat Claude geschrieben. Es ist ein kostenloses Hobbyprojekt. Fehler gefunden oder eine Idee? [Schreib ein Issue](../../issues).
 
 ## Installieren
 
@@ -14,7 +14,9 @@ Gras für dein Stream Deck. Leg ein paar Kacheln zwischen deine eigenen Tasten, 
 2. In der Stream-Deck-Software in der Aktionsliste nach **Touch GrassNG** suchen.
 3. **Gras** auf eine Taste ziehen und **Erde** auf die Tasten daneben.
 
-Braucht Windows 10 oder neuer und Stream Deck 7.1 oder neuer. Entwickelt und getestet mit Version 8.0 und einem Deck mit 15 Tasten. Andere Größen sollten gehen, ich habe aber keine. Wenn du eine ausprobierst, sag gern Bescheid.
+Für jedes Stream Deck mit Tasten, vom Mini bis zum XL: Leg so viele oder so wenige Kacheln, wie du magst. Braucht Windows 10 oder neuer und Stream Deck 7.1 oder neuer.
+
+Alle Größen laufen durch automatische Tests, das Modell mit 15 Tasten ist auch von Hand ausprobiert.
 
 ## So wächst es
 
