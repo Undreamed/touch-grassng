@@ -8,7 +8,7 @@ Gras für dein Stream Deck. Leg ein paar Kacheln zwischen deine eigenen Tasten, 
 
 **[Im Browser ausprobieren](https://undreamed.github.io/touch-grassng/demo/#de)**, auch ohne Stream Deck. · [English version](README.md)
 
-> **Vibe coded.** Ideen und Tests sind von einem Menschen, den Code hat Claude geschrieben. Es ist ein kostenloses Hobbyprojekt. Fehler gefunden oder eine Idee? [Schreib ein Issue](../../issues).
+> **Vibe coded.** Ideen und Tests sind von einem Menschen, den Code hat Claude geschrieben. Es ist ein kostenloses Hobbyprojekt. Fehler gefunden oder eine Idee? [Schreib ein Issue](../../issues) oder eine Mail an [plugins@undreamed.link](mailto:plugins@undreamed.link).
 
 ## Installieren
 

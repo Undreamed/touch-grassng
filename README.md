@@ -8,7 +8,7 @@ Grass for your Stream Deck. Put a few tiles between your own keys and it spreads
 
 **[Try it in your browser](https://undreamed.github.io/touch-grassng/demo/)**, no Stream Deck needed. · [Deutsche Version](README.de.md)
 
-> **Vibe coded.** The ideas and the testing are human, the code was written by Claude. It is a free hobby project. Found a bug or have an idea? [Open an issue](../../issues).
+> **Vibe coded.** The ideas and the testing are human, the code was written by Claude. It is a free hobby project. Found a bug or have an idea? [Open an issue](../../issues) or write to [plugins@undreamed.link](mailto:plugins@undreamed.link).
 
 ## Install
 
