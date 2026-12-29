@@ -1,17 +1,18 @@
 {
   "name": "touch-grassng",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Grass for your Stream Deck",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/lawn.test.js tests/places.test.js tests/plugin.test.js tests/demo.test.js",
+    "test": "node --test tests/lawn.test.js tests/places.test.js tests/plugin.test.js tests/updates.test.js tests/demo.test.js",
     "assets": "node tools/assets.js",
     "demo": "node tools/serve.js",
     "animation": "node tools/animation.js",
     "build": "node tools/build.js",
-    "deploy": "npm test && node tools/deploy.js"
+    "deploy": "npm test && node tools/deploy.js",
+    "release": "npm test && node tools/release.js"
   },
   "devDependencies": {
     "@elgato/cli": "^1.7.0",

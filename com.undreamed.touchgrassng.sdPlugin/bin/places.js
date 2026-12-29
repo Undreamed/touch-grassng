@@ -9,19 +9,20 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 const number = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 
 export class Places {
-  // tiles: [{ id, spots, page, col, row, born, seen, gone, ...own }], pages: { id: { cols, born, met, sure, after, left, right } }
+  // tiles: [{ id, spots, page, col, row, born, seen, gone, ...own }], pages: { id: { cols, born, met, sure, after, left, right, book, leaf } }
   // create(key): what a new tile brings along
-  constructor({ tiles = [], pages = {}, create = () => ({}) } = {}) {
-    Object.assign(this, { tiles, pages, create, near: [], shown: new Map() }); // shown: Watch -> the tiles its deck shows right now
+  // renamed(tile, names): some tiles got new ids, names: Map old id -> new id. For plugins that store ids of other tiles
+  constructor({ tiles = [], pages = {}, create = () => ({}), renamed = () => {} } = {}) {
+    Object.assign(this, { tiles, pages, create, renamed, near: [], shown: new Map() }); // shown: Watch -> the tiles its deck shows right now
     this.link();
   }
   // Keeps only what is usable from a saved state. own(raw): what the plugin stored on top
   static clean({ tiles, pages } = {}, own = () => ({}), now = Date.now()) {
     const good = (Array.isArray(tiles) ? tiles : []).filter((one) => typeof one?.id === "string" && Array.isArray(one.spots) && !(one.gone && now - one.gone > FORGET));
     const list = good.map((one) => ({ ...own(one), id: one.id, spots: one.spots.filter((spot) => typeof spot === "string"), page: String(one.page), col: number(one.col), row: number(one.row), born: number(one.born), seen: number(one.seen), gone: number(one.gone) || null }));
-    const known = Object.entries(pages ?? {}).filter(([id]) => list.some(({ page }) => page === id)).map(([id, page]) => [id, { cols: number(page?.cols) || 5, born: number(page?.born), met: Array.isArray(page?.met) ? page.met.map(String) : [], sure: page?.sure === true, after: typeof page?.after === "string" ? page.after : null }]);
+    const known = Object.entries(pages ?? {}).filter(([id]) => list.some(({ page }) => page === id)).map(([id, page]) => [id, { cols: number(page?.cols) || 5, born: number(page?.born), met: Array.isArray(page?.met) ? page.met.map(String) : [], sure: page?.sure === true, after: typeof page?.after === "string" ? page.after : null, book: typeof page?.book === "string" ? page.book : null, leaf: number(page?.leaf) }]);
     const all = Object.fromEntries(known);
-    for (const { page } of list) all[page] ??= { cols: 5, born: now, met: [], sure: false, after: null };
+    for (const { page } of list) all[page] ??= { cols: 5, born: now, met: [], sure: false, after: null, book: null, leaf: 0 };
     return { tiles: list, pages: all };
   }
   get laid() { return this.tiles.filter(({ gone }) => !gone); }
@@ -49,7 +50,7 @@ export class Places {
       tile.spots = spots;
     });
     const [page = newId()] = [...votes].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-    pages[page] ??= { cols, born: now, met: [], sure: false, after: null };
+    pages[page] ??= { cols, born: now, met: [], sure: false, after: null, book: null, leaf: 0 };
     pages[page].cols = cols;
     for (const key of keys) {
       if (at.has(key.context)) continue;
@@ -68,6 +69,37 @@ export class Places {
     return found.every((one) => one && one.page === found[0].page) && this.laid.filter(({ page }) => page === found[0].page).length === keys.length;
   }
 
+  // A page copied within a profile has the same ids as the original. The one being shown gets new ids here, so that both become independent and keep
+  // what they had. count: from readProfiles(). Returns [[context, id]] to store in the tiles. The files know them a moment later, count again then.
+  unshare({ pages, profiles }, now = Date.now()) {
+    const fresh = [];
+    for (const [watch, shown] of this.shown) {
+      const here = new Map(shown.map(({ id, col, row }) => [id, `${col},${row}`]));
+      for (const { list } of profiles) {
+        const own = list.flatMap((id) => pages.find(({ page }) => page === id) ?? []), front = own.find(({ at }) => at.size === here.size && [...at].every(([id, spot]) => here.get(id) === `${spot}`));
+        const copy = front && own.find((one) => one !== front && [...one.at.keys()].some((id) => here.has(id)));
+        if (!copy) continue;
+        const names = new Map(), page = newId();
+        this.pages[page] = { cols: this.pages[shown[0].page].cols, born: now, met: [], sure: false, after: null, book: null, leaf: 0 };
+        for (const [id, [col, row]] of copy.at) {
+          const tile = this.tiles.find((one) => one.id === id);
+          if (!tile) continue;
+          if (!here.has(id)) { Object.assign(tile, { page, col, row }); continue; }
+          this.tiles.push({ ...structuredClone(tile), spots: tile.spots.filter((spot) => !watch.before.includes(spot)), page, col, row });
+          names.set(id, newId());
+        }
+        for (const tile of shown) {
+          tile.id = names.get(tile.id) ?? tile.id;
+          tile.spots = tile.spots.filter((spot) => watch.before.includes(spot));
+          this.renamed(tile, names);
+          for (const spot of tile.spots) fresh.push([spot, tile.id]);
+        }
+        break;
+      }
+    }
+    if (fresh.length) this.link();
+    return fresh;
+  }
   // Applies what readProfiles() counted: whatever is missing there has been deleted, and the page order decides who is next to whom.
   // Returns null if the count cannot be trusted, because a visible tile is missing from it. Otherwise whether anything changed.
   recount({ ids, order }, now = Date.now()) {
@@ -81,6 +113,11 @@ export class Places {
       if (page !== undefined && !after.get(page)) after.set(page, next !== page && next !== undefined ? next : null);
     });
     for (const [id, page] of Object.entries(this.pages)) if (after.has(id) || this.laid.some((tile) => tile.page === id && ids.has(tile.id) && !listed.has(tile.id))) Object.assign(page, { sure: true, after: after.get(id) ?? null }); // not listed: a folder
+    for (const page of Object.values(this.pages)) Object.assign(page, { book: null, leaf: 0 });
+    for (const list of order) { // every profile is a book named after its first page with tiles, so tiles far apart can find each other, too
+      const leaves = list.map((some) => some.map((id) => pageOf.get(id)).find((one) => one !== undefined)), book = leaves.find((one) => one !== undefined);
+      leaves.forEach((page, leaf) => { if (page !== undefined && !this.pages[page].book) Object.assign(this.pages[page], { book, leaf }); });
+    }
     this.link();
     return lost.length > 0 || JSON.stringify(this.pages) !== before;
   }

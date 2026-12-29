@@ -10,10 +10,17 @@
   button { padding: 6px; background: #3f6b34; border-color: #588a4a; cursor: pointer; }
   button:hover { background: #4a7c3d; }
   :focus-visible { outline: 2px solid #8fce74; outline-offset: 1px; }
+  #banner { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #588a4a; border-radius: 4px; background: #33402f; color: #eaf3e4; }
+  #banner p { margin: 0; color: inherit; }
+  #banner div { display: flex; gap: 8px; margin-top: 8px; }
+  #banner button + button { background: none; }
+  .hint { margin: 2px 0 6px 100px; }
+  [hidden] { display: none !important; }
   p { margin: 12px 0 0; color: #a0a0a0; line-height: 1.45; white-space: pre-line; }
 </style>
 </head>
 <body>
+<div id="banner" role="status" hidden><p></p><div></div></div>
 <div id="fields"></div>
 <p id="note"></p>
 <script>
@@ -33,19 +40,35 @@ function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionIn
     if (button) input.onclick = () => tell({ press: id });
     else { label.htmlFor = id; input.onchange = () => tell({ set: { [id]: input.value } }); }
     line.append(label, input);
-    document.getElementById("fields").append(line);
-    built.set(id, { label: button ? input : label, input });
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.setAttribute("aria-live", "polite");
+    document.getElementById("fields").append(line, hint);
+    built.set(id, { label: button ? input : label, input, hint });
     return built.get(id);
+  }
+  // Something to tell on top of the page. Rebuilt only when it changes, or a click could get lost
+  function tellNews(news) {
+    const box = document.getElementById("banner"), known = JSON.stringify(news ?? null);
+    if (box.dataset.known === known) return;
+    box.dataset.known = known;
+    box.hidden = !news;
+    if (!news) return;
+    box.querySelector("p").textContent = news.text;
+    box.querySelector("div").replaceChildren(...news.buttons.map(([id, name]) => { const button = document.createElement("button"); button.textContent = name; button.onclick = () => tell({ press: id }); return button; }));
   }
   socket.onmessage = ({ data }) => {
     const { event, payload } = JSON.parse(data);
     if (event !== "sendToPropertyInspector" || !payload?.page) return;
-    const { lang, note, fields } = payload.page;
+    const { lang, note, fields, banner } = payload.page;
+    tellNews(banner);
     document.documentElement.lang = lang;
     document.getElementById("note").textContent = note;
     for (const field of fields) {
-      const { label, input } = built.get(field.id) ?? build(field), offer = JSON.stringify(field.choices);
+      const { label, input, hint } = built.get(field.id) ?? build(field), offer = JSON.stringify(field.choices);
       label.textContent = field.label;
+      hint.hidden = !field.hint;
+      if (hint.textContent !== (field.hint ?? "")) hint.textContent = field.hint ?? "";
       if (field.button) continue;
       if (input.dataset.offer !== offer) { input.dataset.offer = offer; input.replaceChildren(...field.choices.map(([value, name]) => new Option(name, value))); } // only when needed, it would close an open list
       input.value = field.value;

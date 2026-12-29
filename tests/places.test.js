@@ -60,6 +60,27 @@ test("flipping pages deletes nothing, a copied profile shows the same tiles", ()
   assert.equal(one.places.laid.length, 3);
   assert.deepEqual(one.numbers("copy"), one.numbers("a"));
 });
+test("a page copied within a profile becomes independent, with everything it had", () => {
+  const named = (tile, names) => { if (tile.friend) tile.friend = names.get(tile.friend) ?? tile.friend; }, places = new Places({ renamed: named }), watch = { before: [] };
+  const show = (page, tiles) => { const keys = Object.entries(tiles).map(([spot, id]) => ({ context: `${page}|${spot}`, id, col: +spot[0], row: +spot[2] })), found = places.arrange(keys, { cols: 5, before: watch.before }); watch.before = keys.map(({ context }) => context); places.shown.set(watch, [...found.at.values()].map((n) => places.tiles[n])); for (const [context, id] of found.fresh) tiles[context.split("|")[1]] = id; return found; };
+  const one = { "0,0": null, "1,0": null, "2,0": null };
+  show("one", one);
+  places.tiles[0].friend = places.tiles[1].id;
+  const two = { "0,0": one["0,0"], "1,0": one["1,0"], "4,2": one["2,0"] }, at = (tiles) => new Map(Object.entries(tiles).map(([spot, id]) => [id, spot.split(",").map(Number)]));
+  const count = () => ({ pages: [{ page: "one", at: at(one) }, { page: "two", at: at(two) }], profiles: [{ list: ["one", "two"], current: "two" }], ids: new Set([...Object.values(one), ...Object.values(two)]), order: [[Object.values(one), Object.values(two)]] });
+  show("two", two);
+  const fresh = places.unshare(count());
+  for (const [context, id] of fresh) two[context.split("|")[1]] = id;
+  assert.equal(new Set([...Object.values(one), ...Object.values(two)]).size, 6, JSON.stringify([one, two]));
+  assert.deepEqual(places.unshare(count()), []);
+  assert.ok(places.recount(count()));
+  const find = (id) => places.laid.find((tile) => tile.id === id), pages = [one, two].map((tiles) => new Set(Object.values(tiles).map((id) => find(id).page)));
+  assert.ok(pages.every(({ size }) => size === 1) && [...pages[0]][0] !== [...pages[1]][0] && places.laid.length === 6);
+  assert.deepEqual([find(one["0,0"]).friend, find(two["0,0"]).friend], [one["1,0"], two["1,0"]]);
+  assert.deepEqual(Object.keys(one).map((spot) => [find(one[spot]).col, find(one[spot]).row]), [[0, 0], [1, 0], [2, 0]]);
+  for (const [name, tiles] of [["one", one], ["two", two], ["one", one]]) assert.equal(show(name, tiles).fresh.length, 0);
+  assert.equal(places.laid.length, 6);
+});
 test("neighbors across the page edge: by flipping, and better by the real page order", () => {
   const one = deck();
   one.lay("a", "3,1", "4,1");
@@ -74,6 +95,10 @@ test("neighbors across the page edge: by flipping, and better by the real page o
   assert.deepEqual(one.near("a", "4,1"), [1, 3]);
   one.places.recount(count([ids("a"), [], ids("b")]));
   assert.deepEqual(one.near("a", "4,1"), [1], "a page in between keeps them apart");
+  const [a, b] = ["a", "b"].map((page) => one.places.pages[one.tile(page, page === "a" ? "4,1" : "0,1").page]);
+  assert.ok(a.book && a.book === b.book && b.leaf - a.leaf === 2, "but they are still known to be two pages apart in the same profile");
+  one.places.recount({ ...count([]), order: [[ids("a")], [ids("b")]] });
+  assert.notEqual(a.book, b.book);
 });
 test("recounting finds what was deleted unnoticed, but never trusts a count without the visible tiles", () => {
   const one = deck();

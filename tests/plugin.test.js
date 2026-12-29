@@ -14,7 +14,7 @@ test("both languages have the same texts, and every choice has a name", () => {
 });
 describe("plugin", { concurrency: 4 }, () => {
   test("two tiles: a blade and bare soil, both painted, moving, and hidden ones cost nothing", async () => {
-    await using one = await open(); const { deck } = one;
+    await using one = await open({ settings: { light: "day" } }); const { deck } = one;
     deck.show({ "1,1": "grass", "2,1": "soil" });
     await deck.until(() => deck.images.size === 2, "both keys");
     assert.deepEqual(tiles(deck).map(({ kind, grass }) => [kind, grass > 0]), [["grass", true], ["soil", false]]);
@@ -90,6 +90,19 @@ describe("plugin", { concurrency: 4 }, () => {
     assert.deepEqual([deck.images.get("0,0"), deck.images.get("1,0")], [first, real]);
     assert.equal(label(await deck.page({ look: true })), textsFor("en").fields.preview);
     assert.ok(tiles(deck)[0].grass < 0.05);
+  });
+  test("updates: a button looks at once, the page says how it went, and the release page opens in the browser", async () => {
+    await using one = await open(); const { deck } = one, field = (page, name) => page.fields.find(({ id }) => id === name);
+    deck.show({ "0,0": "grass" });
+    await deck.until(() => deck.images.size === 1);
+    await deck.page({ press: "look" });
+    await wait(200);
+    const page = await deck.page({ look: true });
+    assert.deepEqual([field(page, "look").hint, field(page, "look").label, page.banner], [textsFor("en").update.failed, textsFor("en").fields.look, null]);
+    assert.ok(deck.saved.updates.at > 0 && deck.saved.lawn.tiles.length === 1);
+    await deck.page({ press: "page" });
+    await deck.until(() => deck.opened.length === 1, "the browser");
+    assert.equal(deck.opened[0], "https://github.com/Undreamed/touch-grassng/releases/latest");
   });
   for (const [cols, rows, type] of [[3, 2, 1], [4, 2, 7], [8, 4, 2], [9, 4, 13]]) test(`a whole deck of ${cols} x ${rows}`, async () => {
     await using one = await open({ cols, rows, type }); const { deck } = one, all = Array.from({ length: cols * rows }, (_, i) => `${i % cols},${Math.floor(i / cols)}`);

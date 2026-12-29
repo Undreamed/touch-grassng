@@ -1,10 +1,11 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Touch GrassNG",
-  "Version": "0.1.0.0",
+  "Version": "0.2.0.0",
   "Author": "Undreamed",
   "Description": "Grass for your Stream Deck. Put tiles between your own keys and watch it spread. Touch it, too.",
   "UUID": "com.undreamed.touchgrassng",
+  "URL": "https://github.com/Undreamed/touch-grassng",
   "Category": "Touch GrassNG",
   "CategoryIcon": "imgs/icon",
   "Icon": "imgs/plugin",

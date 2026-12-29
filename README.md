@@ -4,6 +4,8 @@ Grass for your Stream Deck. Put a few tiles between your own keys and it spreads
 
 ![Grass spreading on a Stream Deck](media/demo.webp)
 
+[![Number of downloads](https://img.shields.io/github/downloads/Undreamed/touch-grassng/total?style=for-the-badge&labelColor=2b2f28&color=4f8a3c&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTcgMTVWMmgxdjFoMXYxMnpNMyAxNXYtM0gyVjdoMXYyaDF2M2gxdjN6TTEyIDE1di00aDFWOGgxVjVoMXY1aC0xdjNoLTF2MnpNMCAxNGgxNnYxSDB6Ii8%2BPC9zdmc%2B&label=downloads)](../../releases)
+
 **[Try it in your browser](https://undreamed.github.io/touch-grassng/demo/)**, no Stream Deck needed. · [Deutsche Version](README.de.md)
 
 > **Vibe coded.** The ideas and the testing are human, the code was written by Claude. It is a free hobby project. Found a bug or have an idea? [Open an issue](../../issues).
@@ -38,10 +40,13 @@ Click any of the tiles in the Stream Deck app.
 | **Watering** | Off: nothing ever dies. On: water lasts 3 days, then the grass withers over 4 more. A tap waters. The last two tiles never die. |
 | **Wild growth** | Full grass puts soil on empty keys next to it, all by itself. It never touches occupied keys, and a key you clear stays clear. Off by default, because it changes your profile. |
 | **Time of day, Motion, Language** | Night has fireflies. Motion can be reduced or turned off. English and German. |
+| **Updates** | Looks for a new version when you open this page, once a day at most, or only when you ask. |
 
 ## Good to know
 
-- To notice deleted tiles and to know which page comes next, the plugin reads Stream Deck's profile files. It never writes to them, and nothing leaves your PC.
+- To notice deleted tiles and to know which page comes next, the plugin reads Stream Deck's profile files. It never writes to them, and what it reads stays on your PC.
+- To find updates, the plugin asks GitHub for the newest version, and you can turn that off. Nothing about you or your deck is sent, but like any website GitHub sees your IP address. An update is only installed when you press the button and confirm it in the Stream Deck app.
+- Copy a page and both copies grow on independently.
 - Wild growth uses the interface Stream Deck 8 offers to AI apps (MCP), so access for them has to be switched on in the Stream Deck app. The plugin only uses it to place its own soil tiles.
 - To start over, delete the tiles.
 
