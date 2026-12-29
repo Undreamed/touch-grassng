@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { FOLDER, at } from "./folder.js";
 
-const { Meadow } = await import(`../${FOLDER}/bin/meadow.js`), { png } = await import(`../${FOLDER}/bin/pixels.js`);
+const { Meadow } = await import(`../${FOLDER}/bin/meadow.js`), { png } = await import(`../${FOLDER}/bin/png.js`);
 function picture(name, grass, key, scale) {
   const meadow = new Meadow({ cols: 1, rows: 1, key });
   meadow.render([{ grass, dry: 0, from: null }], 3, { seen: [0] });

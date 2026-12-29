@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch GrassNG</title>
+<meta name="description" content="Grass for your Stream Deck. Try it in the browser.">
+<link rel="icon" href="../com.undreamed.touchgrassng.sdPlugin/imgs/plugin.png">
+<style>
+  :root { color-scheme: light dark; --page: light-dark(#e9eedb, #161d14); --ink: light-dark(#22301c, #dfe8d3); --soft: light-dark(#51604a, #9dac92); --line: light-dark(#b9c5a6, #3a4735); --leaf: light-dark(#3a6a2c, #8ec46f); --on-leaf: light-dark(#fff, #12200c); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 20px; padding: 24px 16px; background: var(--page); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header, footer { max-width: 600px; text-align: center; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+  p { margin: 6px 0 0; text-wrap: balance; }
+  footer { color: var(--soft); font-size: 14px; }
+  a, #language { color: var(--leaf); }
+  #language { padding: 6px; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
+  #deck { --gap: clamp(7px, 2.2vw, 18px); display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gap); width: min(100%, 600px); padding: calc(var(--gap) * 1.3); border-radius: 22px; background: #1c1d1f; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #deck button { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 14%; overflow: hidden; background: #0a0a0b; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #deck button.empty:hover { background: #26282b; }
+  #deck canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #deck svg { position: absolute; inset: 22%; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  #status { margin: 0; min-height: 24px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+  .row button, .row span { display: block; min-height: 40px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .row button:hover:enabled, .row label:hover span { border-color: var(--leaf); }
+  .row button:disabled { opacity: 0.45; cursor: default; }
+  .row input { position: absolute; opacity: 0; }
+  .row input:checked + span, #rush:enabled { border-color: var(--leaf); background: var(--leaf); color: var(--on-leaf); }
+  @media (max-width: 560px) { #status { min-height: 48px; align-content: center; } .row span, .row button { padding-inline: 11px; } }
+  button:focus-visible, input:focus-visible + span { outline: 3px solid var(--leaf); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Touch GrassNG</h1>
+  <p><span data-text="intro"></span> <a href="https://github.com/Undreamed/touch-grassng" data-text="get"></a></p>
+</header>
+<p id="status" role="status"></p>
+<main id="deck" role="group"></main>
+<div class="row" id="tools" role="radiogroup">
+  <label><input type="radio" name="tool" value="grass"><span data-text="grass"></span></label>
+  <label><input type="radio" name="tool" value="soil"><span data-text="soil"></span></label>
+  <label><input type="radio" name="tool" value="button"><span data-text="button"></span></label>
+  <label><input type="radio" name="tool" value="remove"><span data-text="remove"></span></label>
+  <label><input type="radio" name="tool" value="touch"><span data-text="touch"></span></label>
+</div>
+<div class="row">
+  <button id="rush" data-text="rush"></button>
+  <button id="example" data-text="example"></button>
+  <button id="clear" data-text="clear"></button>
+  <label><input type="checkbox" id="night"><span data-text="night"></span></label>
+</div>
+<footer><p data-text="note"></p><p><button id="language" data-text="other"></button></p></footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

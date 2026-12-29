@@ -4,7 +4,7 @@ Gras für dein Stream Deck. Leg ein paar Kacheln zwischen deine eigenen Tasten, 
 
 ![Zwei Grashalme wachsen über neun Tasten](media/demo.webp)
 
-[English version](README.md)
+**[Im Browser ausprobieren](https://undreamed.github.io/touch-grassng/demo/#de)**, auch ohne Stream Deck. · [English version](README.md)
 
 > **Vibe coded.** Ideen und Tests sind von einem Menschen, den Code hat Claude geschrieben. Es ist ein Hobbyprojekt: Auf meinem Schreibtisch läuft es, mehr verspreche ich nicht.
 

@@ -4,7 +4,7 @@ Grass for your Stream Deck. Put a few tiles between your own keys and it spreads
 
 ![Two blades of grass growing over nine keys](media/demo.webp)
 
-[Deutsche Version](README.de.md)
+**[Try it in your browser](https://undreamed.github.io/touch-grassng/demo/)**, no Stream Deck needed. · [Deutsche Version](README.de.md)
 
 > **Vibe coded.** The ideas and the testing are human, the code was written by Claude. It is a hobby project: it works on my desk, and I promise nothing beyond that.
 
@@ -51,7 +51,7 @@ npm test
 npm run build
 ```
 
-`npm run build` puts the installer into `dist`. The rules are in `bin/lawn.js`, the drawing is in `bin/meadow.js`. There are no runtime dependencies.
+`npm run build` puts the installer into `dist`, `npm run demo` serves the demo page, which runs the same code in the browser. The rules are in `bin/lawn.js`, the drawing is in `bin/meadow.js`. There are no runtime dependencies.
 
 ## License
 

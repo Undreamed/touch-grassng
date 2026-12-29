@@ -2,8 +2,8 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Deck } from "./deck.js";
 import { Lawn } from "./lawn.js";
-import { png } from "./pixels.js";
 import { plant } from "./planter.js";
+import { png } from "./png.js";
 import { Preview } from "./preview.js";
 import { followProfiles, readProfiles } from "./profiles.js";
 import { FIELDS, clean, textsFor } from "./settings.js";
