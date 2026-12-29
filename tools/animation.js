@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { FOLDER, at } from "./folder.js";
 
 const bin = `../${FOLDER}/bin`, { Lawn } = await import(`${bin}/lawn.js`), { Meadow } = await import(`${bin}/meadow.js`), { Preview } = await import(`${bin}/preview.js`);
-const FPS = 12, FASTER = 3, COLS = 5, ROWS = 3, KEY = 72, PITCH = 88, EDGE = 24, W = COLS * PITCH - (PITCH - KEY) + EDGE * 2, H = ROWS * PITCH - (PITCH - KEY) + EDGE * 2;
+const FPS = 12, FASTER = 3, COLS = 5, ROWS = 3, KEY = 72, PITCH = 96, EDGE = 24, W = COLS * PITCH - (PITCH - KEY) + EDGE * 2, H = ROWS * PITCH - (PITCH - KEY) + EDGE * 2;
 const LAYOUT = [["grass", 0, 0], ["grass", 4, 2], ["soil", 1, 0], ["soil", 1, 1], ["soil", 2, 1], ["soil", 3, 1], ["soil", 3, 2], ["soil", 2, 2], ["soil", 3, 0]];
 const now = Date.now(), lawn = new Lawn(null, now), keys = LAYOUT.map(([kind, col, row]) => ({ context: `${col},${row}`, id: null, kind, col, row }));
 lawn.places.arrange(keys, { cols: COLS, now });
