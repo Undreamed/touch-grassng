@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Touch GrassNG",
+  "Version": "0.1.0.0",
+  "Author": "Undreamed",
+  "Description": "Grass for your Stream Deck. Put tiles between your own keys and watch it spread. Touch it, too.",
+  "UUID": "com.undreamed.touchgrassng",
+  "Category": "Touch GrassNG",
+  "CategoryIcon": "imgs/icon",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 3,
+  "Software": { "MinimumVersion": "7.1" },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Nodejs": { "Version": "24" },
+  "Actions": [
+    {
+      "Name": "Grass",
+      "UUID": "com.undreamed.touchgrassng.grass",
+      "Icon": "imgs/icon",
+      "Tooltip": "A key with a blade of grass on it. It grows by itself and spreads to tiles next to it.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "imgs/grass" }],
+      "PropertyInspectorPath": "ui/settings.html"
+    },
+    {
+      "Name": "Soil",
+      "UUID": "com.undreamed.touchgrassng.soil",
+      "Icon": "imgs/soil-icon",
+      "Tooltip": "A bare key. Grass from a tile next to it will grow here.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "imgs/soil" }],
+      "PropertyInspectorPath": "ui/settings.html"
+    }
+  ]
+}

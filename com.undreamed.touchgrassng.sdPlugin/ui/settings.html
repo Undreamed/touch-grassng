@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 8px 12px 16px; background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", system-ui, sans-serif; }
+  .line { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 10px; min-height: 28px; margin: 4px 0; }
+  select, button { box-sizing: border-box; width: 100%; padding: 4px 6px; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 3px; font: inherit; }
+  button { padding: 6px; background: #3f6b34; border-color: #588a4a; cursor: pointer; }
+  button:hover { background: #4a7c3d; }
+  :focus-visible { outline: 2px solid #8fce74; outline-offset: 1px; }
+  p { margin: 12px 0 0; color: #a0a0a0; line-height: 1.45; white-space: pre-line; }
+</style>
+</head>
+<body>
+<div id="fields"></div>
+<p id="note"></p>
+<script>
+// Fields and texts come from the plugin, see bin/settings.js.
+function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+  const { action } = JSON.parse(actionInfo), socket = new WebSocket(`ws://127.0.0.1:${port}`), built = new Map();
+  const tell = (payload) => socket.readyState === 1 && socket.send(JSON.stringify({ event: "sendToPlugin", action, context: uuid, payload }));
+  socket.onopen = () => {
+    socket.send(JSON.stringify({ event: registerEvent, uuid }));
+    tell({ look: true }); // an empty message would not arrive
+    setInterval(() => tell({ look: true }), 2000);
+  };
+  function build({ id, button }) {
+    const line = document.createElement("div"), label = document.createElement(button ? "span" : "label"), input = document.createElement(button ? "button" : "select");
+    line.className = "line";
+    input.id = id;
+    if (button) input.onclick = () => tell({ press: id });
+    else { label.htmlFor = id; input.onchange = () => tell({ set: { [id]: input.value } }); }
+    line.append(label, input);
+    document.getElementById("fields").append(line);
+    built.set(id, { label: button ? input : label, input });
+    return built.get(id);
+  }
+  socket.onmessage = ({ data }) => {
+    const { event, payload } = JSON.parse(data);
+    if (event !== "sendToPropertyInspector" || !payload?.page) return;
+    const { lang, note, fields } = payload.page;
+    document.documentElement.lang = lang;
+    document.getElementById("note").textContent = note;
+    for (const field of fields) {
+      const { label, input } = built.get(field.id) ?? build(field), offer = JSON.stringify(field.choices);
+      label.textContent = field.label;
+      if (field.button) continue;
+      if (input.dataset.offer !== offer) { input.dataset.offer = offer; input.replaceChildren(...field.choices.map(([value, name]) => new Option(name, value))); } // only when needed, it would close an open list
+      input.value = field.value;
+    }
+  };
+}
+</script>
+</body>
+</html>

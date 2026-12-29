@@ -1,0 +1,5 @@
+{
+  "Description": "Gras für dein Stream Deck. Leg Kacheln zwischen deine Tasten und sieh zu, wie es sich ausbreitet. Anfassen geht auch.",
+  "com.undreamed.touchgrassng.grass": { "Name": "Gras", "Tooltip": "Eine Taste mit einem Grashalm. Er wächst von selbst und breitet sich auf Kacheln daneben aus." },
+  "com.undreamed.touchgrassng.soil": { "Name": "Erde", "Tooltip": "Eine kahle Taste. Gras von einer Kachel daneben wächst hier weiter." }
+}
